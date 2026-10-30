@@ -11,7 +11,15 @@ Description
 
 .. program:: archive-tool ls
 
-List the content of an archive.
+List the content of an archive.  Two different output styles are
+supported:
+
+ls
+    list all entries in the archive, displaying some metadata for
+    each.
+
+checksum
+    list checksums for all entries in the archive.
 
 Options
 ~~~~~~~
