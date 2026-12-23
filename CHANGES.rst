@@ -28,7 +28,7 @@ Bug fixes and minor changes
 Internal changes
 ----------------
 
-+ `#74`_, `#80`_: Review build tool chain.
++ `#74`_, `#80`_, `#93`_: Review build tool chain.
 + `#85`_, `#87`_: Verify in backup-tool that the root schedule is of
   type `full`.
 + `#83`_: Simplify implementation of :func:`archive.tools.tmp_chdir`
@@ -47,6 +47,7 @@ Internal changes
 .. _#85: https://github.com/RKrahl/archive-tools/issues/85
 .. _#86: https://github.com/RKrahl/archive-tools/pull/86
 .. _#87: https://github.com/RKrahl/archive-tools/pull/87
+.. _#93: https://github.com/RKrahl/archive-tools/pull/93
 
 
 0.6 (2021-12-12)
