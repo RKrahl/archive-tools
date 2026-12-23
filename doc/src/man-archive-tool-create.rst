@@ -31,7 +31,8 @@ Options
 
 .. option:: --tag <tag>
 
-    Add a user defined tag to the archive header.
+    Add a user defined tag to the archive header.  This option can be
+    given multiple times to add more than one tag.
 
 .. option:: --compression {none,gz,bz2,xz}
 
@@ -49,7 +50,7 @@ Options
 
 .. option:: --deduplicate {never,link,content}
 
-    When to use hard links to duplicate files
+    When to use hard links inside the archive to duplicate files
 
 .. option:: <archive>
 
