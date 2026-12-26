@@ -58,12 +58,12 @@ def check(args):
 def add_parser(subparsers):
     parser = subparsers.add_parser('check',
                                    help="check if files are in the archive")
-    parser.add_argument('--ignore-mtime', action='store_true',
-                        help=("ignore the file modification time when "
-                              "checking whether a file is in the archive"))
     parser.add_argument('--prefix', type=Path, default=Path(""),
                         help=("prefix for the path in the archive "
                               "of files to be checked"))
+    parser.add_argument('--ignore-mtime', action='store_true',
+                        help=("ignore the file modification time when "
+                              "checking whether a file is in the archive"))
     parser.add_argument('--present', action='store_true',
                         help=("show files present in the archive, "
                               "rather then missing ones"))
