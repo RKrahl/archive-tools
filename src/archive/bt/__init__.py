@@ -30,19 +30,17 @@ def backup_tool():
 
     try:
         config = Config(args)
+        if config.policy:
+            log.info("%s %s: host:%s, policy:%s", argparser.prog, args.subcmd,
+                     config.host, config.policy)
+        else:
+            log.info("%s %s: host:%s", argparser.prog, args.subcmd, config.host)
+
+        sys.exit(args.func(args, config))
     except ConfigError as e:
         print("%s: configuration error: %s" % (argparser.prog, e),
               file=sys.stderr)
         sys.exit(2)
-
-    if config.policy:
-        log.info("%s %s: host:%s, policy:%s", argparser.prog, args.subcmd,
-                 config.host, config.policy)
-    else:
-        log.info("%s %s: host:%s", argparser.prog, args.subcmd, config.host)
-
-    try:
-        sys.exit(args.func(args, config))
     except ArchiveError as e:
         print("%s: error: %s" % (argparser.prog, e),
               file=sys.stderr)

@@ -19,6 +19,7 @@ def get_config_file():
 
 class Config(archive.config.Config):
 
+    name_pattern = "*.tar*"
     defaults = {
         'dirs': None,
         'excludes': "",
@@ -72,7 +73,12 @@ class Config(archive.config.Config):
 
     @property
     def name(self):
-        return self.get('name', required=True)
+        name = self.get('name', required=True)
+        path = Path(name)
+        if path.parent != Path(".") or not path.match(self.name_pattern):
+            raise ConfigError("backup name %r must be a filename matching %s"
+                              % (name, self.name_pattern))
+        return name
 
     @property
     def dirs(self):

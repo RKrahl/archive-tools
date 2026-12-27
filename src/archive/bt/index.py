@@ -16,7 +16,7 @@ def update_index(args, config):
     else:
         log.debug("index file not found")
         idx = ArchiveIndex()
-    idx.add_archives(config.backupdir.glob("*.tar*"), prune=args.prune)
+    idx.add_archives(config.backupdir.glob(config.name_pattern), prune=args.prune)
     idx.sort()
     with idx_file.open("wb") as f:
         idx.write(f)

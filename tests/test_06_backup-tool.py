@@ -1505,3 +1505,33 @@ schedule.incr.date = Mon *
                 assert ti_lnk.linkname == src_path
                 assert ti_cp.islnk()
                 assert ti_cp.linkname == src_path
+
+
+class TestBackupToolName:
+    """Only create backups that the index command can find.
+    """
+
+    @pytest.mark.parametrize("name", ["%(schedule)s.backup", "sub/%(schedule)s.tar"])
+    def test_unindexed_name(self, env, name, capsys):
+        env.set_hostname("serv")
+        env.set_datetime(datetime.datetime(2021, 10, 4, 3, 0))
+        backupdir = env.root / "backup"
+        (backupdir / "sub").mkdir(parents=True, exist_ok=True)
+        cfg = env.root / "backup.cfg"
+        cfg.write_text("""[sys]
+name = %s
+dirs = %s
+backupdir = %s
+schedules = full
+schedule.full.date = *
+""" % (name, cfg, backupdir))
+        env.monkeypatch.setenv("BACKUP_CFG", str(cfg))
+        env.monkeypatch.setattr(sys, "argv", ["backup-tool", "create"])
+
+        with pytest.raises(SystemExit) as excinfo:
+            backup_tool()
+        assert excinfo.value.code == 2
+        err = capsys.readouterr().err
+        assert name % dict(schedule="full") in err
+        assert "*.tar*" in err
+        assert not any(p.is_file() for p in backupdir.rglob("*"))
