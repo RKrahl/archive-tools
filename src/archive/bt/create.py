@@ -86,6 +86,7 @@ def create(args, config):
     if schedule is None:
         return 0
     config['schedule'] = schedule.name
+    path = config.path
     fileinfos = get_fileinfos(config, schedule)
     if not isinstance(fileinfos, Sequence):
         fileinfos = list(fileinfos)
@@ -93,7 +94,7 @@ def create(args, config):
         log.debug("nothing to archive")
         return 0
 
-    log.debug("creating archive %s", config.path)
+    log.debug("creating archive %s", path)
 
     tags = [
         "host:%s" % config.host,
@@ -104,7 +105,7 @@ def create(args, config):
     if config.user:
         tags.append("user:%s" % config.user)
     with tmp_umask(0o277):
-        arch = Archive().create(config.path, fileinfos=fileinfos, tags=tags,
+        arch = Archive().create(path, fileinfos=fileinfos, tags=tags,
                                 dedup=config.dedup)
         if config.user:
             chown(arch.path, config.user)
