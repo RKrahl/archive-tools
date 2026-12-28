@@ -104,6 +104,8 @@ class Archive:
             self.basedir = basedir
         if self.basedir.is_absolute():
             raise ArchiveCreateError("basedir must be relative")
+        if basedir and not _is_normalized(basedir):
+            raise ArchiveCreateError("basedir must be normalized")
         # We allow two different cases: either
         # - all paths are absolute, or
         # - all paths are relative and start with basedir.
