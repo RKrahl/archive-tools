@@ -45,6 +45,17 @@ def test_create_abs_basedir(test_dir, testname, monkeypatch):
     with pytest.raises(ArchiveCreateError):
         Archive().create(Path(name), "", paths, basedir=basedir)
 
+def test_create_norm_basedir(test_dir, testname, monkeypatch):
+    """An explicit base directory must be normalized.  (Issue #88)
+    """
+    monkeypatch.chdir(test_dir)
+    path = Path(archive_name(tags=[testname]))
+    paths = [test_dir / "msg.txt"]
+    basedir = Path("base/../other")
+    with pytest.raises(ArchiveCreateError, match="basedir must be normalized"):
+        Archive().create(path, "", paths, basedir=basedir)
+    assert not path.exists()
+
 def test_create_mixing_abs_rel(test_dir, testname, monkeypatch):
     """Mixing absolute and relative paths is not allowed.
     """
