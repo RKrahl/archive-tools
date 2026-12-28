@@ -15,6 +15,9 @@ New features
 Bug fixes and minor changes
 ---------------------------
 
++ `#92`_: Check that each regular file has all checksums listed in
+  the manifest when verifying an archive.
+
 + `#81`_, `#82`_: `archive-tool ls` fails with :exc:`TypeError` if the
   path of a file in the archive contains two consecutive blanks.
 
@@ -47,6 +50,7 @@ Internal changes
 .. _#85: https://github.com/RKrahl/archive-tools/issues/85
 .. _#86: https://github.com/RKrahl/archive-tools/pull/86
 .. _#87: https://github.com/RKrahl/archive-tools/pull/87
+.. _#92: https://github.com/RKrahl/archive-tools/issues/92
 .. _#93: https://github.com/RKrahl/archive-tools/pull/93
 
 

@@ -278,6 +278,9 @@ class Archive:
             if tarinfo.isfile():
                 _check_condition(tarinfo.size == fileinfo.size,
                                  itemname, "wrong size")
+            for algorithm in self.manifest.checksums:
+                _check_condition(algorithm in fileinfo.checksum, itemname,
+                                 "missing checksum %s" % algorithm)
             with self._file.extractfile(tarinfo) as f:
                 cs = checksum(f, fileinfo.checksum.keys())
                 _check_condition(cs == fileinfo.checksum,
