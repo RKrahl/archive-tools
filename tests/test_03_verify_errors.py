@@ -9,9 +9,10 @@ import tarfile
 import tempfile
 import time
 import pytest
+import yaml
 from archive import Archive
 from archive.exception import ArchiveIntegrityError
-from archive.manifest import Manifest
+from archive.manifest import FileInfo, Manifest
 from conftest import *
 
 
@@ -133,6 +134,49 @@ def test_verify_wrong_type(test_data, testname):
         with pytest.raises(ArchiveIntegrityError) as err:
             archive.verify()
         assert "%s: wrong type" % path in str(err.value)
+
+@pytest.mark.parametrize("algorithms", [["sha512"], ["sha256", "sha512"]])
+def test_verify_missing_checksum(test_data, testname, monkeypatch, algorithms):
+    name = archive_name(tags=[testname])
+    path = Path("base", "msg.txt")
+    monkeypatch.setattr(FileInfo, "Checksums", algorithms)
+    manifest = Manifest(paths=[Path("base")])
+    manifest.add_metadata(Path("base", ".manifest.yaml"))
+    del manifest.find(path).checksum["sha512"]
+    with open("manifest.yaml", "wb") as f:
+        manifest.write(f)
+    create_archive(name)
+    with Archive().open(Path(name)) as archive:
+        with pytest.raises(ArchiveIntegrityError) as err:
+            archive.verify()
+        assert "%s: missing checksum sha512" % path in str(err.value)
+
+def test_verify_missing_checksum_field(test_data, testname):
+    name = archive_name(tags=[testname])
+    path = Path("base", "msg.txt")
+    with open("manifest.yaml", "rb") as f:
+        head, items = yaml.safe_load_all(f)
+    item = next(i for i in items if i["path"] == str(path))
+    del item["checksum"]
+    with open("manifest.yaml", "wb") as f:
+        yaml.safe_dump_all([head, items], f, encoding="ascii")
+    create_archive(name)
+    with Archive().open(Path(name)) as archive:
+        with pytest.raises(ArchiveIntegrityError) as err:
+            archive.verify()
+        assert "%s: missing checksum sha256" % path in str(err.value)
+
+def test_verify_extra_checksum(test_data, testname):
+    name = archive_name(tags=[testname])
+    create_archive(name)
+    with Archive().open(Path(name)) as archive:
+        archive.manifest.head["Checksums"] = []
+        archive.verify()
+        path = Path("base", "msg.txt")
+        archive.manifest.find(path).checksum["sha256"] = "invalid"
+        with pytest.raises(ArchiveIntegrityError) as err:
+            archive.verify()
+        assert "%s: checksum does not match" % path in str(err.value)
 
 def test_verify_wrong_checksum(test_data, testname):
     name = archive_name(tags=[testname])
