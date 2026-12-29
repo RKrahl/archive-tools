@@ -122,11 +122,11 @@ class BTTestEnv:
         }
         self.index.append(IndexItem(idx_data))
 
-    def run_backup_tool(self, argv):
+    def run_backup_tool(self, argv, returncode=0):
         self.monkeypatch.setattr(sys, "argv", argv.split())
         with pytest.raises(SystemExit) as excinfo:
             backup_tool()
-        assert excinfo.value.code == 0
+        assert excinfo.value.code == returncode
 
 @pytest.fixture(scope="class")
 def env(tmpdir, request):
@@ -951,6 +951,43 @@ schedule.daily.date = *
         env.run_backup_tool("backup-tool --verbose index")
         env.check_index()
         env.flush_test_data(('sys', 'user'), 'weekly')
+
+    @pytest.fixture
+    def manual_env(self, tmpdir, testname):
+        with BTTestEnv(tmpdir / testname) as env:
+            self.init_data(env)
+            env.set_hostname("serv")
+            yield env
+
+    def test_manual_monthly(self, manual_env):
+        """Run a full backup on a day when no system backup is due."""
+        env = manual_env
+        env.set_datetime(datetime.datetime(2021, 10, 6, 3, 0))
+        env.run_backup_tool("backup-tool create")
+        assert not list(env.backupdir.iterdir())
+        env.run_backup_tool("backup-tool create --schedule monthly")
+        name = "serv-211006-monthly.tar.bz2"
+        env.check_archive(name, 'sys', 'monthly')
+        env.add_index(name, 'serv', 'monthly', type='full', policy='sys')
+        env.run_backup_tool("backup-tool index")
+        env.check_index()
+
+    def test_manual_weekly(self, manual_env, capsys):
+        """Override a due full backup, but still require a base archive."""
+        env = manual_env
+        env.set_datetime(datetime.datetime(2021, 10, 4, 3, 0))
+        env.run_backup_tool("backup-tool create --schedule weekly", returncode=1)
+        assert "No previous full backup" in capsys.readouterr().err
+        assert not list(env.backupdir.iterdir())
+
+    def test_unknown_schedule(self, manual_env, capsys):
+        """A schedule from another policy must not trigger a backup."""
+        env = manual_env
+        env.set_datetime(datetime.datetime(2021, 10, 4, 3, 0))
+        env.run_backup_tool("backup-tool create --policy sys --schedule daily",
+                            returncode=2)
+        assert "unknown schedule 'daily'" in capsys.readouterr().err
+        assert not list(env.backupdir.iterdir())
 
 
 class TestBackupToolMixedScheduleTypes:

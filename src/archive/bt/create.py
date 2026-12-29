@@ -7,7 +7,7 @@ import logging
 import os
 import pwd
 from archive.archive import Archive
-from archive.exception import ArchiveCreateError
+from archive.exception import ArchiveCreateError, ArgError
 from archive.index import ArchiveIndex
 from archive.manifest import Manifest, DiffStatus, diff_manifest
 from archive.tools import tmp_umask
@@ -37,7 +37,7 @@ def filter_fileinfos(base, fileinfos):
             continue
         yield fi2
 
-def get_schedule(config):
+def get_schedule(config, name=None):
     last_schedule = None
     schedules = []
     for s in config.schedules:
@@ -49,6 +49,12 @@ def get_schedule(config):
         sd_str = config.get('schedule.%s.date' % n, required=True)
         last_schedule = cls(n, ScheduleDate(sd_str), last_schedule)
         schedules.append(last_schedule)
+    if name is not None:
+        for s in schedules:
+            if s.name == name:
+                return s
+        raise ArgError("unknown schedule %r (choose from %s)" %
+                       (name, ", ".join(s.name for s in schedules)))
     now = datetime.datetime.now()
     for s in schedules:
         if s.match_date(now):
@@ -82,7 +88,7 @@ def chown(path, user):
         log.error("chown %s: %s: %s", path, type(e).__name__, e)
 
 def create(args, config):
-    schedule = get_schedule(config)
+    schedule = get_schedule(config, args.schedule)
     if schedule is None:
         return 0
     config['schedule'] = schedule.name
@@ -115,4 +121,7 @@ def add_parser(subparsers):
     clsgrp = parser.add_mutually_exclusive_group()
     clsgrp.add_argument('--policy', default='sys')
     clsgrp.add_argument('--user')
+    parser.add_argument('--schedule', metavar='NAME',
+                        help="use the named schedule for this run instead of "
+                             "selecting one by date")
     parser.set_defaults(func=create)

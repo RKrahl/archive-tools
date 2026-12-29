@@ -5,7 +5,7 @@ import argparse
 import importlib
 import logging
 import sys
-from archive.exception import ArchiveError, ConfigError
+from archive.exception import ArchiveError, ArgError, ConfigError
 from archive.bt.config import Config
 
 log = logging.getLogger(__name__)
@@ -43,6 +43,8 @@ def backup_tool():
 
     try:
         sys.exit(args.func(args, config))
+    except ArgError as e:
+        argparser.error(str(e))
     except ArchiveError as e:
         print("%s: error: %s" % (argparser.prog, e),
               file=sys.stderr)
